@@ -1,6 +1,6 @@
 {
   "name": "jade-pass",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "description": "Нефритовий Перевал — новий прототип (ізометрична ділянка, шахта, міста, 4 глави)",
   "scripts": { "serve": "npx http-server www -p 8080", "android:sync": "npx cap sync android" },
