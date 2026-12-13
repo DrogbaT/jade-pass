@@ -52,9 +52,10 @@ jobs:
           fi
 
       - name: Реліз GitHub (гра бачить його як оновлення)
-        if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.VERSION }}
+          name: Нефритовий Перевал ${{ env.VERSION }}
           files: JadePass-${{ env.VERSION }}.apk
           generate_release_notes: true
 
