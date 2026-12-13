@@ -1,4 +1,11 @@
 (window.I18N = window.I18N || {
+  "Оновлення не скачалось": "Nie udało się pobrać aktualizacji",
+  "Встановити {0}": "Zainstaluj {0}",
+  "Оновлення качається у фоні, можна грати": "Aktualizacja pobiera się w tle — możesz grać",
+  "Оновлення {0} скачано": "Pobrano aktualizację {0}",
+  "Натисни «Встановити». Якщо Android попросить — дозволь грі встановлювати застосунки. Прогрес збережеться.": "Naciśnij „Zainstaluj”. Jeśli Android zapyta — pozwól grze instalować aplikacje. Postęp zostanie zachowany.",
+  "Встановити": "Zainstaluj",
+  "Не вдалося відкрити встановлення: {0}": "Nie udało się otworzyć instalatora: {0}",
   "Збереження було змінене поза грою — відновлено чесну копію": "Zapis został zmieniony poza grą — przywrócono uczciwą kopię",
   "Збереження змінене поза грою": "Zapis został zmieniony poza grą",
   "Завантаження світу…": "Wczytywanie świata…",

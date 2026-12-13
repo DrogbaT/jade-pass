@@ -114,7 +114,7 @@ function slotPick(m, i){
 }
 $('mcont').onclick = () => { hideMenu(); enterPlot(); };
 $('mset').onclick = () => settings();
-$('mexit').onclick = () => { save && S && S.plot && save(); const app = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App; if (app && app.exitApp){ app.exitApp(); return; } try { window.close(); } catch (e){} setTimeout(() => toast(L('Прогрес збережено. Щоб вийти, просто закрий вкладку чи застосунок.'), 3500), 250); };
+$('mexit').onclick = () => { save && S && S.plot && save(); const app = window.Capacitor && ((Capacitor.Plugins && Capacitor.Plugins.App) || (Capacitor.registerPlugin && Capacitor.registerPlugin('App'))); if (app && app.exitApp){ app.exitApp(); return; } try { window.close(); } catch (e){} setTimeout(() => toast(L('Прогрес збережено. Щоб вийти, просто закрий вкладку чи застосунок.'), 3500), 250); };
 $('menub').onclick = () => mainMenu();
 function settings(){
   sheet(`<h3>⚙️ ${L('Налаштування')}</h3><h4>${L('Мова')}</h4><div class="langs">${LANGS.map(l => `<div class="lang ${l.k === LANG ? 'on' : ''}" onclick="setLang('${l.k}')">${flagSvg(l.f, 34)}<span lang="${l.k}">${l.n}</span></div>`).join('')}</div><div class="row"><button class="ghost" onclick="sheet()">${L('Закрити')}</button></div>`);

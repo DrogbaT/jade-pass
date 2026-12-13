@@ -43,6 +43,9 @@ jobs:
           # лише вертикальна орієнтація
           sed -i 's/android:name="\.MainActivity"/android:name=".MainActivity" android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
           grep -c 'screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
+          # дозвіл встановлювати оновлення, скачані всередині гри
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          grep -c REQUEST_INSTALL_PACKAGES android/app/src/main/AndroidManifest.xml
           for f in android/app/src/main/res/values/strings.xml; do sed -i '/name="app_name"/d; /name="title_activity_main"/d' "$f"; done
           sed -i "s/versionCode [0-9]*/versionCode $VCODE/; s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" android/app/build.gradle
 

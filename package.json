@@ -1,6 +1,6 @@
 {
   "name": "jade-pass",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "private": true,
   "description": "Нефритовий Перевал — новий прототип (ізометрична ділянка, шахта, міста, 4 глави)",
   "scripts": {
@@ -10,7 +10,9 @@
   "dependencies": {
     "@capacitor/android": "^7.0.0",
     "@capacitor/core": "^7.0.0",
-    "@capacitor/app": "^7.0.0"
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/filesystem": "^7.1.0",
+    "@capawesome-team/capacitor-file-opener": "^7.0.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.0.0"
