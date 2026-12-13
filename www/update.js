@@ -14,7 +14,7 @@ async function checkUpdate(manual){
 (function(){
   const inApp = !!window.Capacitor || new URLSearchParams(location.search).has('upd');
   document.querySelectorAll('.ver').forEach(el => el.textContent = 'v' + APP_VERSION);
-  if (inApp && Date.now() - (+localStorage.getItem('jp-upd-last') || 0) > 3 * 3600e3) setTimeout(() => checkUpdate(false), 4000);
+  if (inApp){ setTimeout(() => checkUpdate(false), 2500); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - (+localStorage.getItem('jp-upd-last') || 0) > 15 * 60e3) checkUpdate(false); }); }
   const _set = settings; settings = function(){ _set(); const rows = $('sheet').querySelectorAll('.row'), last = rows[rows.length - 1];
     last.insertAdjacentHTML('beforebegin', `<h4>${L('Версія')} ${APP_VERSION}</h4><div class="row"><button class="ghost" onclick="checkUpdate(true)">🔄 ${L('Перевірити оновлення')}</button></div>`); };
 })();
