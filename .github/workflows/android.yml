@@ -49,25 +49,27 @@ jobs:
           for f in android/app/src/main/res/values/strings.xml; do sed -i '/name="app_name"/d; /name="title_activity_main"/d' "$f"; done
           sed -i "s/versionCode [0-9]*/versionCode $VCODE/; s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" android/app/build.gradle
 
-      - name: Збірка APK (з ключем, якщо є секрети; інакше debug-підпис)
+      - name: Збірка APK, підпис постійним ключем
         env:
-          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SIGN_KEY: ${{ secrets.ANDROID_SIGN_KEY }}
         run: |
-          if [ -n "$KS_B64" ]; then
+          if [ -n "$SIGN_KEY" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in signing.enc -pass env:SIGN_KEY | tar x -C "$RUNNER_TEMP"
             (cd android && ./gradlew assembleRelease --no-daemon)
-            echo "$KS_B64" | base64 -d > release.jks
             BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
             "$BT/zipalign" -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-            "$BT/apksigner" sign --ks release.jks --ks-pass "pass:$KS_PASS" --ks-key-alias "$KEY_ALIAS" --out "JadePass-$VERSION.apk" aligned.apk
-            "$BT/apksigner" verify "JadePass-$VERSION.apk"; rm release.jks
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/jp.jks" --ks-pass "file:$RUNNER_TEMP/kspass" --ks-key-alias jadepass --out "JadePass-$VERSION.apk" aligned.apk
+            "$BT/apksigner" verify --print-certs "JadePass-$VERSION.apk" | head -3
+            rm -f "$RUNNER_TEMP/jp.jks" "$RUNNER_TEMP/kspass"
+            echo "SIGNED=1" >> "$GITHUB_ENV"
           else
+            echo "::warning::Секрет ANDROID_SIGN_KEY не задано — збираю debug без релізу"
             (cd android && ./gradlew assembleDebug --no-daemon)
             cp android/app/build/outputs/apk/debug/app-debug.apk "JadePass-$VERSION.apk"
           fi
 
       - name: Реліз GitHub (гра бачить його як оновлення)
+        if: env.SIGNED == '1'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
