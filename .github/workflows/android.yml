@@ -38,6 +38,9 @@ jobs:
           npx cap sync android
           # власна іконка й назва застосунку мовою телефона
           cp -r android-res/. android/app/src/main/res/
+          # лише вертикальна орієнтація
+          sed -i 's/<activity /<activity android:screenOrientation="portrait" /' android/app/src/main/AndroidManifest.xml
+          grep -c 'screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
           for f in android/app/src/main/res/values/strings.xml; do sed -i '/name="app_name"/d; /name="title_activity_main"/d' "$f"; done
           sed -i "s/versionCode [0-9]*/versionCode $VCODE/; s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" android/app/build.gradle
 
