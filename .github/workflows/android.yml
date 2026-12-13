@@ -26,6 +26,11 @@ jobs:
           echo "VCODE=$((A*10000 + B*100 + C))" >> "$GITHUB_ENV"
           sed -i "s/APP_VERSION = '[^']*'/APP_VERSION = '$V'/" www/update.js
 
+      - name: Стиснути й заплутати код гри
+        run: |
+          npm install --no-save terser@5
+          find www -name '*.js' -print0 | while IFS= read -r -d '' f; do npx terser "$f" -c passes=2 -m --comments false -o "$f.min" && mv "$f.min" "$f"; done
+
       - name: Capacitor Android
         run: |
           npm install
