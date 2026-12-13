@@ -1,0 +1,6 @@
+{
+  "appId": "ua.jadepass.game",
+  "appName": "Нефритовий Перевал",
+  "webDir": "www",
+  "android": { "backgroundColor": "#1c1424" }
+}

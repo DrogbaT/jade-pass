@@ -1,0 +1,64 @@
+name: Android APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+
+      - name: Версія з тегу або package.json
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then V="${GITHUB_REF_NAME#v}"; else V="$(node -p "require('./package.json').version")"; fi
+          IFS=. read -r A B C <<< "$V"
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          echo "VCODE=$((A*10000 + B*100 + C))" >> "$GITHUB_ENV"
+          sed -i "s/APP_VERSION = '[^']*'/APP_VERSION = '$V'/" www/update.js
+
+      - name: Capacitor Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+          sed -i "s/versionCode [0-9]*/versionCode $VCODE/; s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" android/app/build.gradle
+
+      - name: Збірка APK (з ключем, якщо є секрети; інакше debug-підпис)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            (cd android && ./gradlew assembleRelease --no-daemon)
+            echo "$KS_B64" | base64 -d > release.jks
+            BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+            "$BT/zipalign" -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+            "$BT/apksigner" sign --ks release.jks --ks-pass "pass:$KS_PASS" --ks-key-alias "$KEY_ALIAS" --out "JadePass-$VERSION.apk" aligned.apk
+            "$BT/apksigner" verify "JadePass-$VERSION.apk"; rm release.jks
+          else
+            (cd android && ./gradlew assembleDebug --no-daemon)
+            cp android/app/build/outputs/apk/debug/app-debug.apk "JadePass-$VERSION.apk"
+          fi
+
+      - name: Реліз GitHub (гра бачить його як оновлення)
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: JadePass-${{ env.VERSION }}.apk
+          generate_release_notes: true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JadePass-${{ env.VERSION }}
+          path: JadePass-${{ env.VERSION }}.apk
