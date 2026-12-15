@@ -150,7 +150,7 @@ function wagonSheet(k){
   sheet(`<h3>🛒 ${L('Повозка до: {0}', L(TOWNS[k].name))}</h3><p class="hint">${L('Місткість {0}. Товар приїде на склад у місті, звідти його можна продати або виставити лотом.', WAGON_CAP)}</p>${rows}<p><b>${L('Завантажено')}: ${tot}/${WAGON_CAP}</b> · ${L('ціна')} ${cost} 🪙 · ⏱ ${mmss(TOWNS[k].t)}</p><div class="row"><button onclick="sendWagon('${k}')" ${tot ? '' : 'disabled'}>${L('Відправити')}</button><button class="ghost" onclick="WG={};townSheet('${k}')">${L('Назад')}</button></div>`, true);
 }
 function wgAdd(k, r, d){ const tot = Object.values(WG).reduce((a, b) => a + b, 0); let n = (WG[r] || 0) + d; n = Math.max(0, Math.min(n, S.res[r], (WG[r] || 0) + (WAGON_CAP - tot))); WG[r] = n; wagonSheet(k); }
-function sendWagon(k){ const cost = wagonCost(k); if (S.coins < cost){ toast(L('Не вистачає монет')); return; } const cargo = {}; for (const [r, n] of Object.entries(WG)) if (n > 0){ if (S.res[r] < n) return; cargo[r] = n; } if (!Object.keys(cargo).length) return;
+function sendWagon(k){ if (!TOWNS[k] || !TOWNS[k].t) return; const cost = wagonCost(k); if (S.coins < cost){ toast(L('Не вистачає монет')); return; } const cargo = {}; for (const [r, n] of Object.entries(WG)) if (n > 0){ if (S.res[r] < n) return; cargo[r] = n; } if (!Object.keys(cargo).length) return;
   for (const [r, n] of Object.entries(cargo)) S.res[r] -= n; S.coins -= cost; const w = W(); w.wag.push({id: w.nid++, to: k, cargo, t0: Date.now(), dur: TOWNS[k].t, state: 'go'}); WG = {}; save(); hud(); toast(L('Повозка вирушила: {0}', L(TOWNS[k].name))); townSheet(k); }
 let LOT = {};
 function townMarket(k){
@@ -235,7 +235,7 @@ function hitWNpc(sx, sy){ if (!WNPC) return false; let best = null, bd = 30; for
   if (!best) return false; const T = Date.now(); for (const p of WNPC) if (p !== best) p.say = 0; if (!best.talk){ const ls = WTALK[TOWNS[best.k].kind].concat(WTALK.any); best.talk = ls[Math.floor(Math.random() * ls.length)]; best.tmp = true; } best.say = T + 4000; return true; }
 
 // ---------- hero on foot ----------
-function walkTo(k){ if (S.trip) return; S.trip = {to: k, t0: Date.now(), dur: walkTime(k), state: 'go'}; S.log.push(L('День {0}: похід пішки в {1}.', S.day, L(TOWNS[k].name))); toast(L('У дорогу: {0}', L(TOWNS[k].name)), 2400); save(); sheet(); if (typeof rerender === 'function') rerender(); }
+function walkTo(k){ if (S.trip || !TOWNS[k] || !TOWNS[k].t) return; S.trip = {to: k, t0: Date.now(), dur: walkTime(k), state: 'go'}; S.log.push(L('День {0}: похід пішки в {1}.', S.day, L(TOWNS[k].name))); toast(L('У дорогу: {0}', L(TOWNS[k].name)), 2400); save(); sheet(); if (typeof rerender === 'function') rerender(); }
 function walkHome(){ const tr = S.trip; if (!tr || tr.state !== 'in') return; tr.state = 'back'; tr.t0 = Date.now(); tr.dur = walkTime(tr.to); save(); sheet(); }
 let heroMini = null;
 function drawHeroTrip(c, now){ const tr = S && S.trip; if (!tr) return; let x, y;
